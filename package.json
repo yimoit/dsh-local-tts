@@ -1,0 +1,42 @@
+{
+  "name": "dsh-local-tts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "本地开源模型语音朗读（sherpa-onnx：Kokoro / VITS / Piper），设置里可切换本地模型或 DeepSeek 云端，支持自定义模型目录。",
+  "license": "MIT",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "engines": {
+    "dsh": ">=0.4.0-rc.2 <0.5.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib/",
+    "worker/",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local TTS (sherpa-onnx)",
+    "description": "Read assistant replies aloud with local open-source speech models (Kokoro v1.1, VITS, Piper) using the sherpa-onnx-node runtime already shipped with DSH. Adds the standard Read aloud button under replies; in local mode no DeepSeek sign-in, network upload, or per-character billing is needed. Use the Local TTS settings panel on this page to switch engines (Local / DeepSeek cloud / Auto), choose your own model folder or download a preset, preview voices, and adjust speed and CPU threads. Important: this bundle includes the official read-aloud component rows, so do not enable the official Read aloud bundle at the same time — both share the same row IDs and overwrite each other's settings (no error dialog is shown). Thus it is expected to see the official Read aloud page with its master toggle off but rows running, or showing static DeepSeek billing text. Keep all rows under Included components enabled here. Before disabling this bundle to return to the official one, switch the engine to DeepSeek cloud in the panel first. Local synthesis never uploads text."
+  }
+}

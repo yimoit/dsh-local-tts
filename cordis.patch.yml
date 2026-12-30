@@ -1,0 +1,22 @@
+# Local TTS bundle patch: composes the official read-aloud stack (registry,
+# DeepSeek cloud provider kept for optional switching, read-aloud Remote and
+# official speaker button) together with our local sherpa-onnx provider row.
+# Do not enable @deepseek-ai/dsh-read-aloud-bundle at the same time: both insert
+# the same row ids and share those rows, so the two bundles overwrite each
+# other's settings instead of raising a duplicate-id error.
+- insert:
+    - id: text-to-speech
+      name: '@deepseek-ai/dsh-text-to-speech'
+      config:
+        defaultProvider: local-sherpa-tts
+    - id: text-to-speech-deepseek
+      name: '@deepseek-ai/dsh-text-to-speech-deepseek'
+    - id: read-aloud
+      name: '@deepseek-ai/dsh-read-aloud'
+    - id: ui-read-aloud
+      name: '@deepseek-ai/dsh-client-ui-read-aloud'
+    - id: local-tts
+      name: dsh-local-tts
+      config:
+        dataRoot: !!js dshHomePath('local-tts')
+        providerId: local-sherpa-tts
