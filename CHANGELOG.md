@@ -4,6 +4,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [1.0.1] - 2026-12-30
+
+### 变更
+- 发布流程改用 npm Trusted Publishing（GitHub OIDC），`.github/workflows/release.yml` 不再依赖 `NPM_TOKEN`。
+- 推送 `v*` tag 即自动校验 tag/版本、运行发布校验、`npm publish --provenance` 并创建 GitHub Release。
+
 ## [1.0.0] - 2026-12-30
 
 首个开源版本。

@@ -1,6 +1,6 @@
 {
   "name": "dsh-local-tts",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Local open-source TTS read-aloud for DeepSeek Harness (sherpa-onnx Kokoro/VITS/Piper) with switchable DeepSeek cloud engine.",
   "license": "MIT",
   "author": "yifangchen",
