@@ -16,11 +16,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js and npm registry
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
-          registry-url: 'https://registry.npmjs.org'
 
       - name: Verify tag matches package.json version
         env:
@@ -33,12 +32,14 @@ jobs:
           TAG_NAME: ${{ github.ref_name }}
         run: node scripts/verify-release.mjs
 
-      # NPM_TOKEN secret must be an npm Automation or Granular access token with publish rights.
+      # Trusted Publishing via GitHub OIDC: no long-lived npm token is used here.
+      # The npm package settings must have this repository + workflow file registered
+      # as a trusted publisher with "npm publish" allowed.
       # id-token: write + --provenance enables GitHub OIDC supply-chain provenance attestation.
-      - name: Publish package to npm
+      - name: Publish package to npm (Trusted Publishing / OIDC)
         run: npm publish --provenance --access public
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          NPM_CONFIG_REGISTRY: https://registry.npmjs.org
 
       - name: Pack tarball for GitHub Release
         run: npm pack
