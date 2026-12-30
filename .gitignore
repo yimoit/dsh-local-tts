@@ -2,3 +2,13 @@ node_modules/
 *.log
 *.tgz
 .DS_Store
+Thumbs.db
+
+# Never commit model weights or downloaded model archives
+models/
+*.onnx
+*.onnx.json
+voices.bin
+_archives/
+_staging*/
+extract/

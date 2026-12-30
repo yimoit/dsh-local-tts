@@ -8,6 +8,8 @@ import { createRequire } from 'node:module'
 import { spawn } from 'node:child_process'
 import { TtsWorkerManager, resolveSherpaModulePath } from '../lib/worker-manager.js'
 import { inspectModelDirectory } from '../lib/model-inspect.js'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 
 const require = createRequire(import.meta.url)
 const sherpaDir = resolveSherpaModulePath()
@@ -43,7 +45,7 @@ function fakeSubprocess() {
 // Load local SenseVoice model for objective ASR verification of synthesized audio.
 const svRoot = process.env.DSH_HOME
   ? `${process.env.DSH_HOME}/speech-to-text/sensevoice/models`
-  : `${process.env.USERPROFILE}/.dsh/speech-to-text/sensevoice/models`
+  : join(homedir(), '.dsh', 'speech-to-text', 'sensevoice', 'models')
 let recognizer = null
 if (existsSync(`${svRoot}/sensevoice-onnx/model.int8.onnx`)) {
   recognizer = new sherpa.OfflineRecognizer({
@@ -78,10 +80,15 @@ async function collect(gen) {
 }
 
 async function main() {
-  const piperDir = 'D:/dsh/models/tts/vits-piper-zh_CN-xiao_ya-medium-int8'
-  const kokoroDir = 'D:/dsh/models/tts/kokoro-multi-lang-v1_1'
-  assert.ok(existsSync(piperDir), 'piper test model missing')
-  assert.ok(existsSync(kokoroDir), 'kokoro test model missing')
+  const modelRoot = process.env.LTT_MODEL_ROOT || ''
+  if (!modelRoot) {
+    console.log('SKIP: set LTT_MODEL_ROOT to a folder containing piper and kokoro test models (vits-piper-zh_CN-xiao_ya-medium-int8 / kokoro-multi-lang-v1_1) to run real-model smoke tests.')
+    process.exit(0)
+  }
+  const piperDir = join(modelRoot, 'vits-piper-zh_CN-xiao_ya-medium-int8')
+  const kokoroDir = join(modelRoot, 'kokoro-multi-lang-v1_1')
+  assert.ok(existsSync(piperDir), 'piper test model missing under LTT_MODEL_ROOT')
+  assert.ok(existsSync(kokoroDir), 'kokoro test model missing under LTT_MODEL_ROOT')
 
   let currentSpec = { inspection: inspectModelDirectory(piperDir), numThreads: 4, speed: 1.0 }
   assert.equal(currentSpec.inspection.ok, true)

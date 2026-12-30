@@ -577,6 +577,7 @@ window.__ModuleLoader__.load({
                       h('span', { className: 'ltts-preset-name' }, p.shortLabel || p.label),
                       p.recommended ? h('span', { className: 'ltts-badge ltts-badge-brand' }, '推荐') : null,
                       installedDir ? h('span', { className: 'ltts-badge ltts-badge-ok' }, '本机已有') : null,
+                      h('span', { className: 'ltts-badge' }, p.license || '见模型仓库'),
                       h('span', { className: 'ltts-muted' }, '下载约 ' + Math.round(p.bytes / 1e6) + ' MB · 解压约 ' + Math.round((p.diskEstimateBytes || p.bytes) / 1e6) + ' MB'),
                     ),
                     h('div', { className: 'ltts-muted' }, p.description),
@@ -602,7 +603,7 @@ window.__ModuleLoader__.load({
             }),
           ),
           h('div', { className: 'ltts-muted' },
-            '所有下载都会核对官方 GitHub 发布的大小与 SHA-256 哈希，镜像下载同样逐字节校验。你也可以自行下载模型压缩包解压到任意目录，再把目录绝对路径粘贴到上方「模型目录」。'),
+            '内置预设只收录 Apache-2.0 / MIT 等宽松许可的模型；下载均核对官方大小与 SHA-256（镜像下载同样校验）。你也可自行下载模型解压到任意目录，把绝对路径粘贴到上方「模型目录」（自行放入的模型请自行核对其许可条款，例如部分 Piper 音色仅限非商业使用）。'),
 
           h('details', { className: 'ltts-details' },
             h('summary', null, '高级：添加模型搜索父目录（自动列出该目录下所有模型）'),

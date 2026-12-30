@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
-// Design-token audit adapted from D:\dsh\plugin\dsh-douyin-card\test\design-audit.mjs
+// Design-token audit based on the DSH panel design guidelines (dsh-panel-design).
 const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
 const cssMatch = source.match(/const CSS = `([\s\S]*?)`\r?\n/)
 const css = cssMatch ? cssMatch[1].replace(/\/\*[\s\S]*?\*\//g, '') : ''

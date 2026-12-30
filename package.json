@@ -1,14 +1,42 @@
 {
   "name": "dsh-local-tts",
   "version": "1.0.0",
-  "private": true,
-  "description": "本地开源模型语音朗读（sherpa-onnx：Kokoro / VITS / Piper），设置里可切换本地模型或 DeepSeek 云端，支持自定义模型目录。",
+  "description": "Local open-source TTS read-aloud for DeepSeek Harness (sherpa-onnx Kokoro/VITS/Piper) with switchable DeepSeek cloud engine.",
   "license": "MIT",
+  "author": "yifangchen",
   "type": "module",
   "main": "index.js",
   "icon": "./icon.svg",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-github-username/dsh-local-tts.git"
+  },
+  "homepage": "https://github.com/your-github-username/dsh-local-tts#readme",
+  "bugs": {
+    "url": "https://github.com/your-github-username/dsh-local-tts/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "tts",
+    "text-to-speech",
+    "read-aloud",
+    "sherpa-onnx",
+    "kokoro",
+    "vits",
+    "piper",
+    "offline",
+    "语音朗读",
+    "本地语音"
+  ],
   "engines": {
     "dsh": ">=0.4.0-rc.2 <0.5.0-0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "exports": {
     ".": "./index.js",
@@ -25,7 +53,9 @@
     "worker/",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "dsh": {
     "bundle": {
@@ -37,6 +67,9 @@
     }
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/unit.test.mjs tests/design-audit.test.mjs",
+    "verify:release": "node scripts/verify-release.mjs",
+    "test:worker": "node tests/worker-smoke.mjs",
+    "test:host": "node tests/host-integration.mjs"
   }
 }

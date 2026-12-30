@@ -11,6 +11,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../index.js'
+import { scanModelSearchDirs } from '../lib/model-inspect.js'
 
 function registerMockDeepSeek(registry) {
   registry.register({
@@ -103,7 +104,10 @@ function makeSubprocess() {
 async function main() {
   const tmpRoot = mkdtempSync(join(tmpdir(), 'ltts-host-int-'))
   const modelsDir = join(tmpRoot, 'models')
-  const piperExisting = 'D:/dsh/models/tts/vits-piper-zh_CN-xiao_ya-medium-int8'
+  const modelRoot = process.env.LTT_MODEL_ROOT || ''
+  const runDownloadTest = process.env.RUN_DOWNLOAD_TEST === '1'
+  const foundModel = modelRoot ? scanModelSearchDirs([modelRoot], 10).find(r => r.ok) : null
+  const localModelDir = foundModel ? foundModel.dir : ''
 
   const routes = new Map()
   const webServer = {
@@ -208,52 +212,63 @@ async function main() {
     assert.ok(st.providers.some(p => p.id === 'deepseek-tts'))
     console.log('   ok: activeProvider=' + st.activeProvider + ' activeVoice=' + st.activeVoice)
 
-    console.log('2) Settings update to Piper + preview WAV + disconnect abort')
-    st = (await postJson('settings', { modelDirectory: piperExisting })).status
-    assert.equal(st.model.ok, true)
-    assert.equal(st.model.sampleRate, 22050)
+    if (localModelDir) {
+      console.log('2) Settings update to local model + preview WAV + disconnect abort')
+      st = (await postJson('settings', { modelDirectory: localModelDir })).status
+      assert.equal(st.model.ok, true)
+      const expectSr = st.model.sampleRate
 
-    const pv = await fetch(`${base}/preview`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: '你好，测试试听。' }) })
-    assert.equal(pv.status, 200)
-    assert.ok(pv.headers.get('content-type').includes('audio/wav'))
-    const wavBuf = Buffer.from(await pv.arrayBuffer())
-    assert.equal(wavBuf.subarray(0, 4).toString(), 'RIFF')
-    assert.ok(wavBuf.length > 10000)
-    console.log(`   WAV ok: ${wavBuf.length} bytes`)
+      const pv = await fetch(`${base}/preview`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: '你好，测试试听。' }) })
+      assert.equal(pv.status, 200)
+      assert.ok(pv.headers.get('content-type').includes('audio/wav'))
+      const wavBuf = Buffer.from(await pv.arrayBuffer())
+      assert.equal(wavBuf.subarray(0, 4).toString(), 'RIFF')
+      assert.equal(wavBuf.readUInt32LE(24), expectSr)
+      assert.ok(wavBuf.length > 10000)
+      console.log(`   WAV ok: ${wavBuf.length} bytes at ${expectSr}Hz`)
 
-    const longBody = '这是一段用来测试提前关闭连接的很长很长的中文文本，用来确保后台不会因为客户端关闭而继续合成完所有内容。'.repeat(6)
-    const ac = new AbortController()
-    const fp = fetch(`${base}/preview`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: longBody }), signal: ac.signal }).catch(e => e)
-    setTimeout(() => ac.abort(), 250)
-    await fp
-    await new Promise(r => setTimeout(r, 1500))
-    st = await getJson()
-    assert.equal(st.worker.activeCount, 0)
-    console.log('   disconnect abort released synthesis: activeCount=0')
-
-    console.log('3) Download preset into isolated temp modelsDir (network + SHA256 + tar extract)')
-    await postJson('settings', { mirror: 'mirror', modelDirectory: '' })
-    await postJson('download', { presetId: 'piper-xiaoya-int8' })
-    const deadline = Date.now() + 200000
-    while (Date.now() < deadline) {
+      const longBody = '这是一段用来测试提前关闭连接的很长很长的中文文本，用来确保后台不会因为客户端关闭而继续合成完所有内容。'.repeat(6)
+      const ac = new AbortController()
+      const fp = fetch(`${base}/preview`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: longBody }), signal: ac.signal }).catch(e => e)
+      setTimeout(() => ac.abort(), 250)
+      await fp
       await new Promise(r => setTimeout(r, 1500))
       st = await getJson()
-      if (!st.download.active && (st.download.phase === 'done' || st.download.phase === 'failed')) break
+      assert.equal(st.worker.activeCount, 0)
+      console.log('   disconnect abort released synthesis: activeCount=0')
+    } else {
+      console.log('2) SKIP preview synthesis tests (set LTT_MODEL_ROOT to run real local-model synthesis tests)')
     }
-    assert.equal(st.download.phase, 'done', 'download failed: ' + (st.download.error || st.download.message))
-    assert.ok(st.settings.modelDirectory.startsWith(modelsDir))
-    assert.equal(st.model.ok, true)
-    console.log('   downloaded & installed model ok at', st.settings.modelDirectory)
-    const pv2 = await fetch(`${base}/preview`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: '刚下载的模型可以直接发声。' }) })
-    assert.equal(pv2.status, 200)
-    console.log('   synthesized preview from freshly downloaded model ok')
+
+    if (runDownloadTest) {
+      console.log('3) Download preset into isolated temp modelsDir (opt-in: RUN_DOWNLOAD_TEST=1, network + SHA256 + tar extract)')
+      await postJson('settings', { mirror: 'mirror', modelDirectory: '' })
+      await postJson('download', { presetId: 'kokoro-v1_1-int8' })
+      const deadline = Date.now() + 600000
+      while (Date.now() < deadline) {
+        await new Promise(r => setTimeout(r, 1500))
+        st = await getJson()
+        if (!st.download.active && (st.download.phase === 'done' || st.download.phase === 'failed')) break
+      }
+      assert.equal(st.download.phase, 'done', 'download failed: ' + (st.download.error || st.download.message))
+      assert.ok(st.settings.modelDirectory.startsWith(modelsDir))
+      assert.equal(st.model.ok, true)
+      console.log('   downloaded & installed model ok at', st.settings.modelDirectory)
+      const pv2 = await fetch(`${base}/preview`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: '刚下载的模型可以直接发声。', voice: st.model.defaultVoice }) })
+      assert.equal(pv2.status, 200)
+      console.log('   synthesized preview from freshly downloaded model ok')
+    } else {
+      console.log('3) SKIP real network download test (opt in with RUN_DOWNLOAD_TEST=1)')
+    }
 
     console.log('4) Engine switching through configEditor.edit with simulated registry remounts')
     st = (await postJson('engine', { mode: 'deepseek' })).status
     assert.equal(st.activeProvider, 'deepseek-tts')
     assert.ok(st.providers.some(p => p.id === 'local-sherpa-tts'), 'local provider must stay registered after remount')
 
-    await postJson('voice', { voice: 'default' })
+    if (st.model.ok && (st.model.defaultVoice || st.model.speakers[0])) {
+      await postJson('voice', { voice: st.model.defaultVoice || st.model.speakers[0] })
+    }
     st = (await postJson('engine', { mode: 'local' })).status
     assert.equal(st.activeProvider, 'local-sherpa-tts')
     assert.ok(st.providers.some(p => p.id === 'deepseek-tts'), 'cloud provider still present in mock after swap')

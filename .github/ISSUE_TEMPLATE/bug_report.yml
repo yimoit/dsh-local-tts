@@ -1,0 +1,39 @@
+name: Bug report (朗读或插件问题反馈)
+description: Report a problem with dsh-local-tts
+body:
+  - type: dropdown
+    id: model-family
+    attributes:
+      label: Model family (模型类型)
+      options:
+        - Kokoro
+        - VITS / Piper / MeloTTS (local custom directory)
+        - Other / 其他
+    validations:
+      required: true
+  - type: input
+    id: dsh-version
+    attributes:
+      label: DSH version (DSH 版本号，例如 0.4.0-rc.2)
+      placeholder: 0.4.0-rc.2
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system (操作系统)
+      placeholder: Windows 11 x64
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened? (现象与复现步骤)
+      description: 请说明是设置面板、本地模型目录检测、引擎切换还是官方喇叭朗读出问题，并写明模型目录里的文件名列表（不要上传模型文件本身）。
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Panel status / stderr tail (面板顶部提示或「底层进程日志 stderr」内容)
+      description: 复制文本即可，请勿粘贴 API Key、Cookie 或账号 Token。
