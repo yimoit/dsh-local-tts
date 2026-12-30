@@ -9,11 +9,11 @@
   "icon": "./icon.svg",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/your-github-username/dsh-local-tts.git"
+    "url": "git+https://github.com/yimoit/dsh-local-tts.git"
   },
-  "homepage": "https://github.com/your-github-username/dsh-local-tts#readme",
+  "homepage": "https://github.com/yimoit/dsh-local-tts#readme",
   "bugs": {
-    "url": "https://github.com/your-github-username/dsh-local-tts/issues"
+    "url": "https://github.com/yimoit/dsh-local-tts/issues"
   },
   "keywords": [
     "dsh",

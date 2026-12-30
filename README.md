@@ -4,7 +4,7 @@
 
 底层使用 DSH 安装包内置的 `sherpa-onnx-node`（`OfflineTts` C++ 原生推理），**不需要安装 Python，不需要外部 TTS 服务，本地模式完全离线免费、不把文本发给任何云端**。
 
-![CI](https://github.com/your-github-username/dsh-local-tts/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/yimoit/dsh-local-tts/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![npm](https://img.shields.io/npm/v/dsh-local-tts.svg)
 
@@ -46,7 +46,7 @@ dsh plugin --profile desktop add dsh-local-tts@latest
 在「插件 → 添加插件」输入：
 
 ```
-github:your-github-username/dsh-local-tts
+github:yimoit/dsh-local-tts
 ```
 
 > 国内网络直连 GitHub 克隆可能不稳定，建议优先使用 npm 安装。
@@ -180,7 +180,7 @@ $env:LTT_MODEL_ROOT = "D:\models\tts"
 
 ### Compatibility & install
 - Requires DSH `>=0.4.0-rc.2 <0.5.0-0` (tested on `0.4.0-rc.2`).
-- Install via **Plugins → Add plugin**: enter `dsh-local-tts` from npm, or `github:your-github-username/dsh-local-tts`.
+- Install via **Plugins → Add plugin**: enter `dsh-local-tts` from npm, or `github:yimoit/dsh-local-tts`.
 - **Important**: keep the official `Read aloud` bundle (`@deepseek-ai/dsh-read-aloud-bundle`) master toggle **off** while this bundle is enabled — both insert the same component row IDs and share those rows (no error dialog, settings overwrite each other). Keep all 5 rows under *Included components* on this bundle's page enabled.
 
 ### License
