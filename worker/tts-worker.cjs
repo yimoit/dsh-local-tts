@@ -37,6 +37,7 @@ function buildNativeConfig(cfg) {
     model.kokoro = { model: cfg.model, voices: cfg.voices, tokens: cfg.tokens }
     if (cfg.dataDir) model.kokoro.dataDir = cfg.dataDir
     if (cfg.lexicon) model.kokoro.lexicon = cfg.lexicon
+    if (cfg.kokoroLang) model.kokoro.lang = cfg.kokoroLang
   } else {
     model.vits = { model: cfg.model, tokens: cfg.tokens }
     if (cfg.lexicon) model.vits.lexicon = cfg.lexicon
@@ -144,7 +145,11 @@ async function main() {
   process.on('SIGINT', () => process.exit(0))
 }
 
-main().catch((err) => {
-  send({ type: 'fatal', message: String((err && err.message) || err) })
-  process.exit(1)
-})
+if (require.main === module) {
+  main().catch((err) => {
+    send({ type: 'fatal', message: String((err && err.message) || err) })
+    process.exit(1)
+  })
+}
+
+module.exports = { buildNativeConfig, float32ToPcm16 }

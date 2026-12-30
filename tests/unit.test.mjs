@@ -1,6 +1,7 @@
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { createRequire } from 'node:module'
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -11,6 +12,7 @@ import { ModelDownloader } from '../lib/downloader.js'
 import { MODEL_PRESETS, getPreset, candidateUrls } from '../lib/presets.js'
 
 const ROOT = join(import.meta.dirname, '..')
+const require = createRequire(import.meta.url)
 let tmpRoot
 let kokoroDir
 let piperDir
@@ -37,6 +39,7 @@ before(() => {
   writeFileSync(join(kokoroDir, 'voices.bin'), Buffer.alloc(64, 1))
   writeFileSync(join(kokoroDir, 'lexicon-zh.txt'), '你好 ㄋ ㄧ 3\n')
   writeFileSync(join(kokoroDir, 'lexicon-us-en.txt'), 'hello h ə l oʊ\n')
+  for (const f of ['date-zh.fst', 'number-zh.fst', 'phone-zh.fst']) writeFileSync(join(kokoroDir, f), 'fst')
 
   // 2) Fake VITS / Piper directory with sidecar json and rule FSTs.
   piperDir = join(tmpRoot, 'vits-test-voice')
@@ -111,6 +114,8 @@ test('readOnnxSpeakerNames parses embedded speaker_names metadata and Kokoro sel
   assert.equal(info.hasChineseLexicon, true)
   assert.equal(info.hasEspeakData, true)
   assert.ok(info.lexicon.includes('lexicon-zh.txt'))
+  assert.equal(info.kokoroLang, 'en')
+  for (const f of ['date-zh.fst', 'number-zh.fst', 'phone-zh.fst']) assert.ok(info.ruleFsts.includes(f))
 
   const int8 = inspectModelDirectory(kokoroDir, { precision: 'int8' })
   assert.equal(int8.modelFile, 'model.int8.onnx')
@@ -126,7 +131,25 @@ test('minimal Kokoro directory without lexicon/espeak is ready with warning flag
   assert.equal(info.ok, true)
   assert.equal(info.hasChineseLexicon, false)
   assert.equal(info.hasEspeakData, false)
+  assert.equal(info.ruleFsts, '')
+  assert.equal(info.kokoroLang, 'en')
   assert.deepEqual(info.speakers, []) // no metadata embedded -> provider falls back to ['default']
+})
+
+test('buildNativeConfig forwards Kokoro lang and text-normalization rule FSTs', () => {
+  const { buildNativeConfig } = require('../worker/tts-worker.cjs')
+  const kokoro = buildNativeConfig({
+    family: 'kokoro', model: 'm.onnx', voices: 'voices.bin', tokens: 'tokens.txt',
+    dataDir: 'espeak', lexicon: 'zh.txt,en.txt', kokoroLang: 'en', ruleFsts: 'd.fst,n.fst,p.fst', numThreads: 8,
+  })
+  assert.equal(kokoro.model.kokoro.lang, 'en')
+  assert.equal(kokoro.model.kokoro.lexicon, 'zh.txt,en.txt')
+  assert.equal(kokoro.ruleFsts, 'd.fst,n.fst,p.fst')
+  assert.equal(kokoro.maxNumSentences, 1)
+  const vits = buildNativeConfig({ family: 'vits', model: 'v.onnx', tokens: 'tokens.txt', ruleFsts: 'x.fst' })
+  assert.equal(vits.model.vits.model, 'v.onnx')
+  assert.equal(vits.ruleFsts, 'x.fst')
+  assert.equal(vits.model.kokoro, undefined)
 })
 
 test('inspectModelDirectory detects VITS/Piper layout, sidecar sampleRate and rule FSTs', () => {

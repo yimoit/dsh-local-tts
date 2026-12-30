@@ -18,6 +18,7 @@
 - **支持自己安装模型**：粘贴本地模型文件夹绝对路径即可使用（只检查文件完整性，不强制哈希）；也可添加「模型搜索父目录」，自动列出目录下所有模型快速切换。
 - **宽松许可的内置预设下载**：内置 3 个 Apache-2.0 / MIT 许可模型包一键下载，带官方 SHA-256 与大小校验、国内镜像加速、断流自动换源、进度条和取消功能。
 - **音色与朗读参数**：自动读取 ONNX 模型内嵌的 `speaker_names` 音色列表与原生采样率；支持语速（0.5~2.0x）、CPU 线程数、空闲自动释放内存（独立子进程运行，不卡 DSH Host 主进程）。
+- **中英混读优化**：Kokoro 自动启用模型自带的 `date-zh.fst` / `number-zh.fst` / `phone-zh.fst` 规则 FST，并让英文词表外的词走英文 G2P（`lang=en`），修复中文语境下数字/日期被读成英文或吞字、英文词被中文规则读坏的问题。
 - **独立本地试听**：在面板里选音色直接试听，与当前引擎互不影响；支持合成中取消，离开页面自动取消不会延迟发声。
 
 ## 兼容性
@@ -125,6 +126,8 @@ github:yimoit/dsh-local-tts
   **请先在面板把朗读引擎切到 `DeepSeek 云端`，再关闭本插件并开启官方包**。否则 profile 的 `cordis.patch.yml` 里残留的 `defaultProvider: local-sherpa-tts` 会在本插件卸载后指向不存在的 provider，导致官方喇叭不显示。（真遇到了也不用慌：在官方包的音色下拉前没有反应时，重新开启本插件切一次引擎，或手动把 profile 补丁里 `text-to-speech.defaultProvider` 改回 `deepseek-tts` 即可。）
 - **能否和旧的 `dsh-local-voice`（按住 Ctrl+Shift 说话插件）共存？**
   可以，但不要同时启用 `dsh-local-voice` 的 TTS 部分把 `defaultProvider` 改成 `kokoro-local`。`dsh-local-voice` 的旧覆盖配置（如 `kokoro-local`）如果残留在 profile `cordis.patch.yml` 里，首次使用前请确认面板顶部显示的当前引擎是 `local-sherpa-tts`（本插件切换一次引擎即会自动修正该 profile 覆盖值）。
+- **中英文混合朗读时英文单词/数字读得很怪？**
+  先确认使用的版本已包含混读修复：Kokoro 会自动加载模型目录里的 `date-zh.fst` / `number-zh.fst` / `phone-zh.fst`（若存在）并传 `lang=en`，中文由 `lexicon-zh.txt` 处理，英文词由 `lexicon-us-en.txt` / espeak 英文 G2P 处理。改完后需重新加载插件/重启 DSH 才会生效。如果个别英文词仍带口音，可换音色试试：Kokoro v1.1 的 103 个音色里有 100 个中文音色和 3 个英文音色（`af_maple` / `af_sol` / `bf_vale`），中文音色读英文会有口音且不同音色差异明显，实测中文男声 `zm_010` 混读更清楚；英文音色读中文会明显跑调，不建议中英混排时使用。也可临时切 `DeepSeek 云端` 引擎对比。
 
 ## 开发与测试
 

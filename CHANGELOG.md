@@ -4,6 +4,12 @@
 
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 修复
+- Kokoro 本地模型自动加载模型目录自带的 `date-zh.fst` / `number-zh.fst` / `phone-zh.fst` 文本规则（此前只对 VITS 生效），修复中文语境下数字、日期、百分比、电话号码被读成英文或吞字的问题。
+- Kokoro 推理传递 `lang=en` 给英文 G2P 回退，修复混排文本中词典外英文词（如 `Kubernetes`、`Docker`、`Settings`）被读坏的问题；同步将该字段纳入 worker 重载签名。
+
 ## [1.0.1] - 2026-12-30
 
 ### 变更
